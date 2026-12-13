@@ -14,8 +14,7 @@ Clinical trial scheduling made simple. BttrSchedule pairs a Python constraint so
 |---|---|
 | ![Calendar](frontend/backend/documentation/images/calendar.png) | ![Meeting detail](frontend/backend/documentation/images/meeting-detail.png) |
 
-<!-- IMAGE: architecture diagram -->
-![Architecture](frontend/backend/documentation/images/architecture.png)
+<img src="frontend/backend/documentation/images/architecture.png" alt="Architecture" width="400" height="300">
 
 ## Tech stack
 

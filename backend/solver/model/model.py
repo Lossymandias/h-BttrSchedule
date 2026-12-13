@@ -16,11 +16,6 @@ from projDefinition import (
 )
 
 # === HELPERS ===
-# A meeting is a (day, start) pair of integers plus a constant length (in quanta).
-# T = day * n_quanta + start is its absolute start, and the occupied quanta are
-# start .. start + length - 1 of that day. The meeting is modelled as a fixed size interval
-# on T, so "no overlap" (client / resource) is a single global NoOverlap constraint instead
-# of one disjunction for every pair of meetings.
 
 
 @lru_cache(maxsize=None)
@@ -270,24 +265,6 @@ def defVClients(model: cp_model.CpModel, eClients: list[cClient]):
         for t, c in enumerate(eClients)
     ]
 
-
-def cnstMeetingDayUserCannotBeDispersedOnDay(model, M):
-    # By construction: a meeting is one block [start, start + length), so it can never be
-    # dispersed on the day. Nothing to add.
-    return
-
-
-def cnstMeetingDayUserHasTheCorrectLenght(model, M, eMeetings, n_quanta):
-    # The length is a constant and 0 <= start <= n_quanta - length is the domain of "start"
-    # (set in defVMeetingByUser), so the whole block always fits inside the day.
-    return
-
-
-def cnstMeetingD0StartOnUserRange(model, C, eClient):
-    # Domain of d0 is already [minDayD0, maxDayD0] (set in defVClients).
-    return
-
-
 def cnstMeetingsHasToBeInsideTherangeSaidByTheCycleForEachClient(model, M, C, eGlobCycles):
     for m in M:
         model.AddLinearConstraint(
@@ -315,15 +292,12 @@ def cnstMeetingSpacedDaysAfter(model, M, eMeetings, eGlobMeeting, eGlobCycle, de
 
 
 def cnstMeetingSpacedQuantaSameDay(model, M, eMeetings, eGlobMeeting, eGlobCycle, dependency_pairs=None):
-    # Same-day ordering for dependencies that permit a zero-day gap.
     if dependency_pairs is None:
         dependency_pairs = hBuildDependencyPairs(M, eGlobMeeting, eGlobCycle)
     for b, a, min_days, gap in dependency_pairs:
         if min_days != 0:
             continue
         if gap == 0:
-            # with a zero gap "same day -> start after end" and "day after" collapse into a
-            # single constraint on the absolute time
             model.Add(M[a]["T"] >= M[b]["T"] + M[b]["length"])
         else:
             same = model.NewBoolVar(f"same_{M[a]['meetingUniqueId']}_{M[b]['meetingUniqueId']}")
