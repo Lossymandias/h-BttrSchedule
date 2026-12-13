@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["angular:styles/component:css;de38ae32ddf0fc4bb1a8a9cdb4eb3a4ddb58198b85e0924f2154db06544fe526;/home/denmned/betterSchedule/frontend/frontend/src/app/features/create-project/create-project.component.ts"],
+  "sourcesContent": ["\n        .card {\n            border-radius: 12px;\n        }\n\n        .form-control {\n            padding: 11px 13px;\n        }\n    "],
+  "mappings": ";AACQ,CAAC;AACG,iBAAe;AACnB;AAEA,CAAC;AACG,WAAS,KAAK;AAClB;",
+  "names": []
+}

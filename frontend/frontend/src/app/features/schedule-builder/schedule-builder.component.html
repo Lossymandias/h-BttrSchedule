@@ -1,0 +1,280 @@
+<app-navbar></app-navbar>
+
+<div class="builder-canvas">
+  <!-- Soft rotated light-blue shapes in the bottom-left background -->
+  <div class="bg-abstract-layer" aria-hidden="true">
+    <span class="bg-square sq-1"></span>
+    <span class="bg-square sq-2"></span>
+    <span class="bg-square sq-3"></span>
+  </div>
+
+  <div class="container py-4 position-relative z-1">
+    <!-- Top action & navigation header -->
+    <div class="builder-header d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+          <a routerLink="/" class="btn btn-sm btn-light home-link-btn">
+            <i class="bi bi-house-door me-1"></i>
+            Home
+          </a>
+          <span *ngIf="projectId !== null" class="project-pill">
+            <i class="bi bi-folder2-open me-1"></i>
+            Project #{{ projectId }}
+          </span>
+        </div>
+        <h2 class="mb-0 fw-bold text-dark">Schedule Builder</h2>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary builder-secondary-btn" (click)="downloadJson()">
+          <i class="bi bi-download me-1"></i>
+          Download JSON
+        </button>
+        <button class="btn btn-primary builder-primary-btn" [disabled]="loading" (click)="sendToSolver()">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          <i *ngIf="!loading" class="bi bi-cpu me-1"></i>
+          {{ loading ? 'Solving...' : 'Send to solver' }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger border-0 shadow-sm">{{ error }}</div>
+    <div *ngIf="message" class="alert alert-success border-0 shadow-sm">{{ message }}</div>
+
+    <!-- Optional import -->
+    <div class="drop-zone mb-4" [class.dragging]="dragging"
+         (drop)="onDrop($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()">
+      <i class="bi bi-file-earmark-code text-primary fs-5 me-2"></i>
+      <span>Have a JSON file? Drop it here to fill every section, or</span>
+      <label class="btn btn-sm btn-outline-primary ms-2 mb-0">
+        choose a file
+        <input type="file" accept=".json,application/json" hidden (change)="onFileSelected($event)">
+      </label>
+      <span class="text-muted small ms-2">Optional: you can build everything by hand below.</span>
+    </div>
+
+    <!-- Navigation tabs -->
+    <ul class="nav nav-pills builder-tabs mb-4 gap-1 flex-wrap">
+      <li class="nav-item" *ngFor="let t of [
+          ['clients','Participants (' + clients.length + ')'],
+          ['resources','Resources (' + resources.length + ')'],
+          ['cycles','Cycles (' + cycleRows.length + ')'],
+          ['meetings','Meeting types (' + meetingTypes.length + ')'],
+          ['links','Links (' + pairs.length + ')'],
+          ['json','JSON']]">
+        <button class="nav-link builder-tab-btn" [class.active]="tab === t[0]" (click)="tab = $any(t[0]); t[0] === 'json' && refreshJson()">
+          <i class="bi me-1" [class]="getTabIcon($any(t[0]))"></i>
+          {{ t[1] }}
+        </button>
+      </li>
+    </ul>
+
+    <!-- Reusable availability grid -->
+    <ng-template #grid let-rows="rows">
+      <div class="grid-wrap">
+        <div class="grid-row" *ngFor="let row of rows; let d = index">
+          <span class="day">D{{ d + 1 }}</span>
+          <span class="cell" *ngFor="let c of cells(row); let s = index; trackBy: byIndex"
+      [class.on]="c === 'on'" [class.partial]="c === 'partial'"
+      [title]="slotTitle(s)" (click)="toggleCell(rows, d, s)"></span>
+        </div>
+      </div>
+      <div class="mt-2 d-flex gap-3 align-items-center">
+        <button class="btn btn-sm btn-link p-0 text-decoration-none" (click)="fillGrid(rows, '1')">All available</button>
+        <button class="btn btn-sm btn-link p-0 text-decoration-none" (click)="fillGrid(rows, '0')">None</button>
+        <span class="text-muted small ms-auto">Click a cell to toggle. Green = available.</span>
+      </div>
+    </ng-template>
+
+    <!-- ================= CLIENTS ================= -->
+    <div *ngIf="tab === 'clients'">
+      <div *ngIf="!clients.length" class="empty builder-card">
+        No participants yet. Add one, or import a JSON file above.
+      </div>
+
+      <div class="card builder-card mb-3" *ngFor="let c of clients; let i = index">
+        <div class="card-header builder-card-header d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-light" (click)="toggleExpanded(c)">{{ expanded.has(c) ? '−' : '+' }}</button>
+          <strong>{{ c.id }}</strong>
+          <span class="text-muted">{{ c.name }}</span>
+          <span class="badge rounded-pill bg-primary-subtle text-primary ms-2">{{ c.meetings.length }} meetings</span>
+          <span class="ms-auto d-flex gap-1">
+            <button class="btn btn-sm btn-outline-secondary" (click)="cloneClient(c)">Duplicate</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="removeClient(i)">Remove</button>
+          </span>
+        </div>
+
+        <div class="card-body" *ngIf="expanded.has(c)">
+          <div class="row g-2 mb-3">
+            <div class="col-md-2"><label class="form-label small">Id</label>
+              <input class="form-control form-control-sm" [(ngModel)]="c.id"></div>
+            <div class="col-md-4"><label class="form-label small">Name</label>
+              <input class="form-control form-control-sm" [(ngModel)]="c.name"></div>
+            <div class="col-md-2"><label class="form-label small">Min day (D0)</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="c.minDayD0"></div>
+            <div class="col-md-2"><label class="form-label small">Max day (D0)</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="c.maxDayD0"></div>
+            <div class="col-md-2"><label class="form-label small">Max min/day</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="c.maxTimeMeetingDay"></div>
+          </div>
+
+          <h6>Protocol</h6>
+          <p class="text-muted small mb-2">Tick the meetings this participant needs in each cycle. Ids are created as type_cycle.</p>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered text-center align-middle matrix bg-white">
+              <thead>
+                <tr>
+                  <th class="text-start">Cycle</th>
+                  <th *ngFor="let t of typeIds">{{ t }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let cy of cycleNames">
+                  <th class="text-start">{{ cy }}</th>
+                  <td *ngFor="let t of typeIds">
+                    <input type="checkbox" [checked]="hasMeeting(c, t, cy)" (change)="toggleMeeting(c, t, cy)">
+                  </td>
+                  <td><button class="btn btn-sm btn-link p-0" (click)="toggleCycleRow(c, cy)">all/none</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mb-3" *ngIf="clients.length > 1">
+            <label class="small me-2">Copy protocol from</label>
+            <select class="form-select form-select-sm d-inline-block w-auto" #src>
+              <option *ngFor="let o of clients" [value]="o.id" [disabled]="o === c">{{ o.id }}</option>
+            </select>
+            <button class="btn btn-sm btn-outline-secondary ms-2" (click)="copyProtocolTo(clients[src.selectedIndex], c)">Copy</button>
+          </div>
+
+          <h6>Availability</h6>
+          <ng-container *ngTemplateOutlet="grid; context: { rows: c.schedule }"></ng-container>
+        </div>
+      </div>
+
+      <button class="btn btn-outline-primary" (click)="addClient()">+ Add participant</button>
+    </div>
+
+    <!-- ================= RESOURCES ================= -->
+    <div *ngIf="tab === 'resources'">
+      <div *ngIf="!resources.length" class="empty builder-card">No resources yet. Add a resource type (for example NEU or PET), then its instances.</div>
+
+      <div class="card builder-card mb-3" *ngFor="let r of resources; let i = index">
+        <div class="card-header builder-card-header d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-light" (click)="toggleExpanded(r)">{{ expanded.has(r) ? '−' : '+' }}</button>
+          <input class="form-control form-control-sm w-auto" [(ngModel)]="r.type" aria-label="Resource type">
+          <span class="badge rounded-pill bg-primary-subtle text-primary">{{ r.instances.length }} instances</span>
+          <button class="btn btn-sm btn-outline-danger ms-auto" (click)="removeResourceType(i)">Remove</button>
+        </div>
+        <div class="card-body" *ngIf="expanded.has(r)">
+          <div class="mb-3" *ngFor="let inst of r.instances; let j = index">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <input class="form-control form-control-sm w-auto" [(ngModel)]="inst.id" aria-label="Instance id">
+              <button class="btn btn-sm btn-outline-danger" (click)="removeInstance(r, j)">Remove</button>
+            </div>
+            <ng-container *ngTemplateOutlet="grid; context: { rows: inst.schedules }"></ng-container>
+          </div>
+          <button class="btn btn-sm btn-outline-primary" (click)="addInstance(r)">+ Add instance</button>
+        </div>
+      </div>
+
+      <button class="btn btn-outline-primary" (click)="addResourceType()">+ Add resource type</button>
+    </div>
+
+    <!-- ================= CYCLES ================= -->
+    <div *ngIf="tab === 'cycles'" class="builder-card p-3 p-md-4">
+      <table class="table table-sm align-middle bg-white rounded">
+        <thead><tr><th>Order</th><th>Name</th><th>Min day</th><th>Max day</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let cy of cycleRows; let i = index">
+            <td>
+              <button class="btn btn-sm btn-light" (click)="moveCycle(i, -1)" [disabled]="i === 0" aria-label="Move up">↑</button>
+              <button class="btn btn-sm btn-light" (click)="moveCycle(i, 1)" [disabled]="i === cycleRows.length - 1" aria-label="Move down">↓</button>
+            </td>
+            <td><input class="form-control form-control-sm" [(ngModel)]="cy.name"></td>
+            <td><input type="number" class="form-control form-control-sm" [(ngModel)]="cy.min"></td>
+            <td><input type="number" class="form-control form-control-sm" [(ngModel)]="cy.max"></td>
+            <td><button class="btn btn-sm btn-outline-danger" (click)="removeCycle(i)">Remove</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn btn-outline-primary mb-4" (click)="addCycle()">+ Add cycle</button>
+
+      <div class="row g-2">
+        <div class="col-md-4"><label class="form-label small">Closing meeting type</label>
+          <select class="form-select form-select-sm" [(ngModel)]="closingType"><option *ngFor="let t of typeIds" [value]="t">{{ t }}</option></select></div>
+        <div class="col-md-4"><label class="form-label small">Anchor meeting type</label>
+          <select class="form-select form-select-sm" [(ngModel)]="anchorType"><option *ngFor="let t of typeIds" [value]="t">{{ t }}</option></select></div>
+        <div class="col-md-4"><label class="form-label small">Anchor cycle</label>
+          <select class="form-select form-select-sm" [(ngModel)]="anchorCycle"><option *ngFor="let c of cycleNames" [value]="c">{{ c }}</option></select></div>
+      </div>
+    </div>
+
+    <!-- ================= MEETING TYPES ================= -->
+    <div *ngIf="tab === 'meetings'" class="builder-card p-3 p-md-4">
+      <div class="row g-2 mb-3">
+        <div class="col-md-3"><label class="form-label small">Quantum (minutes per slot)</label>
+          <input type="number" class="form-control form-control-sm" [(ngModel)]="quantum"></div>
+      </div>
+
+      <table class="table table-sm align-middle bg-white rounded">
+        <thead><tr><th>Id</th><th>Duration (min)</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let t of meetingTypes; let i = index">
+            <td><input class="form-control form-control-sm" [(ngModel)]="t.id"></td>
+            <td><input type="number" class="form-control form-control-sm" [(ngModel)]="t.durationMinutes"></td>
+            <td><button class="btn btn-sm btn-outline-danger" (click)="removeMeetingType(i)">Remove</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn btn-outline-primary mb-4" (click)="addMeetingType()">+ Add meeting type</button>
+
+      <label class="form-label">Dependencies (JSON array)</label>
+      <textarea class="form-control json-editor small-editor bg-white" [(ngModel)]="depsText" spellcheck="false"></textarea>
+    </div>
+
+    <!-- ================= LINKS ================= -->
+    <div *ngIf="tab === 'links'" class="builder-card p-3 p-md-4">
+      <div class="row g-2 mb-3">
+        <div class="col-md-3"><label class="form-label small">Gap, same type (slots)</label>
+          <input type="number" class="form-control form-control-sm" [(ngModel)]="sameGap"></div>
+        <div class="col-md-3"><label class="form-label small">Gap, different type (slots)</label>
+          <input type="number" class="form-control form-control-sm" [(ngModel)]="diffGap"></div>
+      </div>
+
+      <table class="table table-sm align-middle bg-white rounded">
+        <thead><tr><th>Resource type</th><th>Meeting type</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let p of pairs; let i = index">
+            <td>
+              <select class="form-select form-select-sm" [(ngModel)]="p.resourceId">
+                <option *ngIf="!resourceTypes.includes(p.resourceId)" [value]="p.resourceId">{{ p.resourceId }} (missing)</option>
+                <option *ngFor="let r of resourceTypes" [value]="r">{{ r }}</option>
+              </select>
+            </td>
+            <td>
+              <select class="form-select form-select-sm" [(ngModel)]="p.meetingId">
+                <option *ngFor="let t of typeIds" [value]="t">{{ t }}</option>
+              </select>
+            </td>
+            <td><button class="btn btn-sm btn-outline-danger" (click)="removePair(i)">Remove</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn btn-outline-primary" (click)="addPair()">+ Add link</button>
+    </div>
+
+    <!-- ================= JSON ================= -->
+    <div *ngIf="tab === 'json'" class="builder-card p-3 p-md-4">
+      <p class="text-muted small">This is exactly what is sent to the solver. Edit it and apply, or paste a full JSON to fill the form.</p>
+      <textarea class="form-control json-editor bg-white" [(ngModel)]="jsonText" spellcheck="false"
+                placeholder="Paste or edit your JSON here..."></textarea>
+      <div class="d-flex gap-2 mt-2">
+        <button class="btn btn-outline-secondary" (click)="refreshJson()">Rebuild from form</button>
+        <button class="btn btn-outline-primary" (click)="applyJsonText()">Apply to form</button>
+      </div>
+    </div>
+  </div>
+</div>

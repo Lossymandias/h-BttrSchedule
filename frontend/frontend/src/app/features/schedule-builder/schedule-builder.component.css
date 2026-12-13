@@ -1,0 +1,185 @@
+.builder-canvas {
+    position: relative;
+    min-height: calc(100vh - 56px);
+    background: linear-gradient(160deg, #ffffff 0%, #f5f9ff 55%, #eaf2ff 100%);
+    overflow: hidden;
+}
+.bg-abstract-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.bg-square {
+    position: absolute;
+    border-radius: 36px;
+    filter: blur(50px);
+    opacity: 0.72;
+}
+
+.sq-1 {
+    width: 350px;
+    height: 350px;
+    right: -85px;
+    top: 40px;
+    background: rgba(14, 165, 233, 0.22); /* soft sky blue */
+    transform: rotate(28deg);
+}
+
+.sq-2 {
+    width: 280px;
+    height: 280px;
+    right: 95px;
+    top: 195px;
+    background: rgba(99, 102, 241, 0.16); /* subtle periwinkle-indigo tint */
+    transform: rotate(52deg);
+}
+
+.sq-3 {
+    width: 220px;
+    height: 220px;
+    right: -30px;
+    top: 345px;
+    background: rgba(125, 211, 252, 0.34); /* pale ice blue */
+    transform: rotate(18deg);
+}
+
+.home-link-btn {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(13, 110, 253, 0.2);
+    color: #1d4ed8;
+    border-radius: 8px;
+}
+
+.home-link-btn:hover {
+    background: #eef5ff;
+    color: #0b5ed7;
+}
+
+.project-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eef5ff;
+    border: 1px solid #d6e6ff;
+    color: #1d4ed8;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.builder-card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(13, 110, 253, 0.14);
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(13, 71, 161, 0.05);
+}
+
+.builder-card-header {
+    background: rgba(245, 249, 255, 0.85);
+    border-bottom: 1px solid rgba(13, 110, 253, 0.1);
+}
+
+.builder-tabs .builder-tab-btn {
+    background: rgba(255, 255, 255, 0.8);
+    color: #334155;
+    border: 1px solid rgba(13, 110, 253, 0.14);
+    border-radius: 8px;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.builder-tabs .builder-tab-btn:hover {
+    background: #eef5ff;
+    color: #1d4ed8;
+}
+
+.builder-tabs .builder-tab-btn.active {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border-color: rgba(37, 99, 235, 0.35);
+    font-weight: 600;
+}
+/* ---------- Availability grid ---------- */
+.grid-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid rgba(13, 110, 253, 0.14);
+    border-radius: 8px;
+}
+
+.grid-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.grid-row .day {
+    flex: none;
+    width: 34px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.grid-row .cell {
+    flex: 1 0 22px;
+    min-width: 22px;
+    height: 28px;
+    cursor: pointer;
+    background: #e2e8f0;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    transition: background-color 0.15s ease;
+}
+
+.grid-row .cell:hover {
+    filter: brightness(0.94);
+}
+
+.grid-row .cell.on {
+    background: #22c55e;
+    border-color: #16a34a;
+}
+
+.grid-row .cell.partial {
+    background: repeating-linear-gradient(
+        45deg, #86efac 0 4px, #e2e8f0 4px 8px
+    );
+    border-color: #86efac;
+}
+
+/* ---------- Other classes the template uses ---------- */
+.empty {
+    padding: 24px;
+    text-align: center;
+    color: #64748b;
+}
+
+.drop-zone {
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px dashed rgba(13, 110, 253, 0.3);
+    border-radius: 10px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.drop-zone.dragging {
+    background: #eef5ff;
+    border-color: #2563eb;
+}
+
+.json-editor {
+    min-height: 380px;
+    font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+}
+
+.small-editor {
+    min-height: 200px;
+}

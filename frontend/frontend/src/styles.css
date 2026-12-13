@@ -1,0 +1,58 @@
+:root {
+    --primary: #252525;
+    --secondary: #777777;
+    --background: #f5f6f8;
+    --border: #dedede;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: #252525;
+}
+
+button {
+    cursor: pointer;
+}
+
+.card {
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.03);
+}
+
+.form-control {
+    border-radius: 4px;
+    padding: 10px 12px;
+}
+
+.btn {
+    border-radius: 4px;
+}
+
+.list-group-item {
+    border-radius: 0 !important;
+}
+
+a {
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+
+    .login-card {
+        margin: 15px;
+        padding: 25px;
+    }
+
+    .login-footer {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+}

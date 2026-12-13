@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["angular:styles/component:css;29f353a5ba629c108d9eba08a4a89ca6b2382a9f68b3e5ab5412484e3a2c1968;/home/denmned/betterSchedule/frontend/frontend/src/app/shared/contact-admin/contact-admin.component.ts"],
+  "sourcesContent": ["\n        .contact-admin {\n            color: #777;\n            text-decoration: none;\n            font-size: 13px;\n            cursor: pointer;\n        }\n\n        .contact-admin:hover {\n            color: #222;\n            text-decoration: underline;\n        }\n    "],
+  "mappings": ";AACQ,CAAC;AACG,SAAO;AACP,mBAAiB;AACjB,aAAW;AACX,UAAQ;AACZ;AAEA,CAPC,aAOa;AACV,SAAO;AACP,mBAAiB;AACrB;",
+  "names": []
+}

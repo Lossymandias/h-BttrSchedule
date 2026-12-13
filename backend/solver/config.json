@@ -1,0 +1,17 @@
+{
+  "host": "127.0.0.1",
+  "port": 8443,
+  "tls_enabled": true,
+  "cert_file": "certs/server.crt",
+  "key_file": "certs/server.key",
+  "api_token": "",
+  "workers": 4,
+  "request_timeout_s": 60.0,
+  "max_body_bytes": 1000000,
+  "results_dir": "results",
+  "log_file": "logs/server.log",
+  "log_level": "INFO",
+  "z3_timeout_ms": 30000,
+  "dummy_min_s": 1.0,
+  "dummy_max_s": 4.0
+}
